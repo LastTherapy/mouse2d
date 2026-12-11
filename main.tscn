@@ -1,0 +1,366 @@
+[gd_scene load_steps=28 format=3]
+[ext_resource type="Script" path="res://main.gd" id="0"]
+[ext_resource type="Script" path="res://network/arena_client.gd" id="1"]
+[ext_resource type="Script" path="res://arena/board.gd" id="2"]
+[ext_resource type="Script" path="res://arena/terrain_layer.gd" id="3"]
+[ext_resource type="Script" path="res://arena/loot_layer.gd" id="4"]
+[ext_resource type="Script" path="res://arena/traps_layer.gd" id="5"]
+[ext_resource type="Script" path="res://arena/mice_layer.gd" id="6"]
+[ext_resource type="Script" path="res://ui/mouse_inspector.gd" id="7"]
+[ext_resource type="Script" path="res://ui/turn_events.gd" id="8"]
+[ext_resource type="Script" path="res://ui/legend.gd" id="9"]
+
+[ext_resource type="Script" path="res://arena/route_layer.gd" id="14"]
+[ext_resource type="Script" path="res://arena/command_controller.gd" id="15"]
+[ext_resource type="Script" path="res://ui/actions.gd" id="16"]
+[ext_resource type="Texture2D" path="res://assets/action_heal.svg" id="17"]
+[ext_resource type="Texture2D" path="res://assets/action_dash.svg" id="18"]
+[ext_resource type="Texture2D" path="res://assets/action_wait.svg" id="19"]
+[ext_resource type="Texture2D" path="res://assets/action_turn.svg" id="20"]
+[ext_resource type="Texture2D" path="res://assets/boots.svg" id="21"]
+[ext_resource type="Texture2D" path="res://assets/belts.svg" id="22"]
+[ext_resource type="Texture2D" path="res://assets/armors.svg" id="23"]
+[ext_resource type="Texture2D" path="res://assets/caps.svg" id="24"]
+
+[ext_resource type="Texture2D" path="res://assets/action_turn_left.svg" id="25"]
+[ext_resource type="Texture2D" path="res://assets/action_turn_down.svg" id="26"]
+[ext_resource type="Texture2D" path="res://assets/action_turn_right.svg" id="27"]
+
+[sub_resource type="StyleBoxFlat" id="Sidebar"]
+bg_color = Color(0.075, 0.137, 0.196, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="Field"]
+bg_color = Color(0.141, 0.216, 0.275, 1)
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="Theme" id="Theme"]
+default_font_size = 15
+Button/styles/normal = SubResource("Field")
+LineEdit/styles/normal = SubResource("Field")
+
+[node name="DatsEscape" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme")
+script = ExtResource("0")
+
+[node name="ArenaClient" type="Node" parent="."]
+script = ExtResource("1")
+
+[node name="ArenaRequest" type="HTTPRequest" parent="ArenaClient"]
+timeout = 6.0
+max_redirects = 0
+
+[node name="MetadataRequest" type="HTTPRequest" parent="ArenaClient"]
+timeout = 4.0
+max_redirects = 0
+
+[node name="PollTimer" type="Timer" parent="ArenaClient"]
+one_shot = true
+
+[node name="MoveRequest" type="HTTPRequest" parent="ArenaClient"]
+timeout = 4.0
+max_redirects = 0
+
+[node name="CommandController" type="Node" parent="."]
+script = ExtResource("15")
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
+
+[node name="Title" type="Label" parent="Margin/Layout/Header"]
+text = "DatsEscape"
+theme_override_font_sizes/font_size = 30
+
+[node name="Round" type="Label" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+text = ""
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+horizontal_alignment = 1
+
+[node name="Countdown" type="Label" parent="Margin/Layout/Header"]
+unique_name_in_owner = true
+text = ""
+theme_override_font_sizes/font_size = 16
+
+[node name="Connection" type="HBoxContainer" parent="Margin/Layout"]
+
+[node name="URL" type="LineEdit" parent="Margin/Layout/Connection"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "http://127.0.0.1:8080"
+placeholder_text = "URL API"
+
+[node name="Team" type="LineEdit" parent="Margin/Layout/Connection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 0)
+placeholder_text = "Команда симулятора"
+
+[node name="Token" type="LineEdit" parent="Margin/Layout/Connection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(125, 0)
+placeholder_text = "X-Auth-Token"
+secret = true
+
+[node name="Connect" type="Button" parent="Margin/Layout/Connection"]
+unique_name_in_owner = true
+text = "Подключить"
+
+[node name="Demo" type="Button" parent="Margin/Layout/Connection"]
+unique_name_in_owner = true
+text = "Демо"
+
+[node name="Body" type="HBoxContainer" parent="Margin/Layout"]
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="Board" type="Control" parent="Margin/Layout/Body"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+script = ExtResource("2")
+
+[node name="Terrain" type="Node2D" parent="Margin/Layout/Body/Board"]
+script = ExtResource("3")
+
+[node name="Loot" type="Node2D" parent="Margin/Layout/Body/Board"]
+script = ExtResource("4")
+
+[node name="Traps" type="Node2D" parent="Margin/Layout/Body/Board"]
+script = ExtResource("5")
+
+[node name="Routes" type="Node2D" parent="Margin/Layout/Body/Board"]
+script = ExtResource("14")
+
+[node name="Mice" type="Node2D" parent="Margin/Layout/Body/Board"]
+script = ExtResource("6")
+
+[node name="ArenaNotice" type="Label" parent="Margin/Layout/Body/Board"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_right = -24.0
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="Sidebar" type="PanelContainer" parent="Margin/Layout/Body"]
+custom_minimum_size = Vector2(248, 0)
+theme_override_styles/panel = SubResource("Sidebar")
+
+[node name="Details" type="VBoxContainer" parent="Margin/Layout/Body/Sidebar"]
+theme_override_constants/separation = 10
+
+[node name="Fit" type="Button" parent="Margin/Layout/Body/Sidebar/Details"]
+unique_name_in_owner = true
+text = "Вписать карту"
+
+[node name="MouseTitle" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+text = "Мышь"
+theme_override_font_sizes/font_size = 19
+
+[node name="MouseInspector" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+unique_name_in_owner = true
+text = ""
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 1
+custom_minimum_size = Vector2(0, 112)
+script = ExtResource("7")
+
+[node name="EventsTitle" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+text = "Последний ход"
+theme_override_font_sizes/font_size = 19
+
+[node name="Events" type="RichTextLabel" parent="Margin/Layout/Body/Sidebar/Details"]
+unique_name_in_owner = true
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 13
+custom_minimum_size = Vector2(0, 40)
+script = ExtResource("8")
+
+[node name="LegendTitle" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+text = "Карта"
+theme_override_font_sizes/font_size = 19
+
+[node name="Friendly" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+text = "Свои мыши"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.47, 0.94, 0.78, 1)
+
+[node name="Enemy" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+text = "Противники"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(1, 0.55, 0.54, 1)
+
+[node name="Fog" type="Label" parent="Margin/Layout/Body/Sidebar/Details"]
+text = "Тёмные клетки — вне обзора"
+theme_override_font_sizes/font_size = 13
+
+[node name="Legend" type="GridContainer" parent="Margin/Layout/Body/Sidebar/Details"]
+unique_name_in_owner = true
+columns = 2
+script = ExtResource("9")
+
+[node name="Actions" type="VBoxContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+script = ExtResource("16")
+
+[node name="Primary" type="HBoxContainer" parent="Margin/Layout/Actions"]
+
+[node name="Secondary" type="HBoxContainer" parent="Margin/Layout/Actions"]
+
+[node name="Feedback" type="Label" parent="Margin/Layout/Actions"]
+theme_override_font_sizes/font_size = 13
+
+[node name="All" type="Button" parent="Margin/Layout/Actions/Primary" groups=["command_action"]]
+text = "Все"
+metadata/action = "all"
+
+[node name="Heal" type="Button" parent="Margin/Layout/Actions/Primary" groups=["command_action"]]
+text = "Лечение"
+metadata/action = "heal"
+icon = ExtResource("17")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="HealAmount" type="SpinBox" parent="Margin/Layout/Actions/Primary"]
+min_value = 1.0
+max_value = 4.0
+value = 1.0
+tooltip_text = "Кусочки сыра на лечение"
+
+[node name="Boost" type="CheckButton" parent="Margin/Layout/Actions/Primary"]
+text = "Усилить рывок"
+icon = ExtResource("18")
+expand_icon = true
+tooltip_text = "ПКМ по врагу: +3 шага за 1 сыр"
+
+[node name="Selection" type="Label" parent="Margin/Layout/Actions/Primary"]
+size_flags_horizontal = 3
+
+[node name="Auto" type="CheckButton" parent="Margin/Layout/Actions/Primary"]
+text = "Автоотправка"
+button_pressed = true
+
+[node name="Submit" type="Button" parent="Margin/Layout/Actions/Primary" groups=["command_action"]]
+text = "Отправить"
+metadata/action = "submit"
+
+[node name="Up" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+tooltip_text = "Повернуть вверх"
+metadata/action = "up"
+icon = ExtResource("20")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="Left" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+tooltip_text = "Повернуть влево"
+metadata/action = "left"
+icon = ExtResource("25")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+
+[node name="Down" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+tooltip_text = "Повернуть вниз"
+metadata/action = "down"
+icon = ExtResource("26")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+
+[node name="Right" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+tooltip_text = "Повернуть вправо"
+metadata/action = "right"
+icon = ExtResource("27")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+
+[node name="Wait" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Ждать"
+metadata/action = "wait"
+icon = ExtResource("19")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="Boots" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Сапоги"
+metadata/action = "boots"
+icon = ExtResource("21")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="Belt" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Пояс"
+metadata/action = "belt"
+icon = ExtResource("22")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="Armor" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Броня"
+metadata/action = "armor"
+icon = ExtResource("23")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="Cap" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Кепка"
+metadata/action = "cap"
+icon = ExtResource("24")
+expand_icon = true
+custom_minimum_size = Vector2(32, 30)
+
+[node name="Recall" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Отзыв"
+metadata/action = "recall"
+toggle_mode = true
+
+[node name="Respawn" type="Button" parent="Margin/Layout/Actions/Secondary" groups=["command_action"]]
+text = "Сменить спавн"
+metadata/action = "respawn"
+toggle_mode = true
+
+[node name="Status" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+text = ""
+theme_override_font_sizes/font_size = 15
+
+[node name="Controls" type="Label" parent="Margin/Layout"]
+text = "ЛКМ — выбор или перетаскивание карты · Shift+ЛКМ — добавить · ПКМ — маршрут или рывок · Колесо — масштаб"
+theme_override_font_sizes/font_size = 13
